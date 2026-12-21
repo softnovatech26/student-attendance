@@ -1,8 +1,27 @@
+
 import { useState } from "react";
 import axios from "axios";
 import InputField from "../components/InputField";
 
 export default function AttendanceForm() {
+
+  const getCurrentDate = () => {
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, "0");
+    const day = String(now.getDate()).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+  };
+
+  const getCurrentTime = () => {
+    const now = new Date();
+
+    const hours = String(now.getHours()).padStart(2, "0");
+    const minutes = String(now.getMinutes()).padStart(2, "0");
+
+    return `${hours}:${minutes}`;
+  };
 
   const [formData, setFormData] = useState({
     fullName: "",
@@ -10,21 +29,41 @@ export default function AttendanceForm() {
     teacherName: "",
     courseName: "",
     date: "",
+    time: "",
   });
 
-
   const handleChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
-    });
-  };
 
+    const { name, value } = e.target;
+
+    setFormData((prev) => {
+
+      const updatedData = {
+        ...prev,
+        [name]: value,
+      };
+
+      // Current date select hone par current time automatically set hogi
+      if (name === "date") {
+
+        if (value === getCurrentDate()) {
+          updatedData.time = getCurrentTime();
+        } else {
+          updatedData.time = "";
+        }
+
+      }
+
+      return updatedData;
+    });
+
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
 
     try {
+
       const response = await axios.post(
         "http://localhost:5000/api/attendance/submit",
         {
@@ -33,6 +72,7 @@ export default function AttendanceForm() {
           teacherName: formData.teacherName,
           courseName: formData.courseName,
           date: formData.date,
+          time: formData.time,
         }
       );
 
@@ -46,6 +86,7 @@ export default function AttendanceForm() {
         teacherName: "",
         courseName: "",
         date: "",
+        time: "",
       });
 
     } catch (error) {
@@ -58,9 +99,9 @@ export default function AttendanceForm() {
         "Something is wrong";
 
       alert(`❌ Error: ${errMsg}`);
+
     }
   };
-
 
   return (
 
@@ -69,7 +110,6 @@ export default function AttendanceForm() {
       text-white
       animate-fadeIn
     ">
-
 
       {/* Badges */}
       <div className="flex justify-center mb-5">
@@ -101,8 +141,6 @@ export default function AttendanceForm() {
 
       </div>
 
-
-
       {/* Heading */}
       <div className="text-center mb-8">
 
@@ -121,7 +159,6 @@ export default function AttendanceForm() {
 
         </h2>
 
-
         <p className="
           text-gray-400
           text-sm
@@ -130,16 +167,12 @@ export default function AttendanceForm() {
           Submit daily student attendance records securely
         </p>
 
-
       </div>
 
-
-
-      <form 
+      <form
         onSubmit={handleSubmit}
         className="space-y-6"
       >
-
 
         <InputField
           label="Student Full Name"
@@ -148,14 +181,12 @@ export default function AttendanceForm() {
           onChange={handleChange}
         />
 
-
         <InputField
           label="Student ID"
           name="studentId"
           value={formData.studentId}
           onChange={handleChange}
         />
-
 
         <InputField
           label="Teacher Name"
@@ -164,56 +195,55 @@ export default function AttendanceForm() {
           onChange={handleChange}
         />
 
+        {/* Course Selection */}
+        <select
+          name="courseName"
+          value={formData.courseName}
+          onChange={handleChange}
+          required
+          className="
+            w-full
+            px-5
+            py-4
+            rounded-2xl
+            bg-white/10
+            border
+            border-white/20
+            text-white
+            outline-none
+            focus:border-red-500
+            focus:ring-2
+            focus:ring-red-500/20
+          "
+        >
 
-        
-  <select
-  name="courseName"
-  value={formData.courseName}
-  onChange={handleChange}
-  required
-  className="
-    w-full
-    px-5
-    py-4
-    rounded-2xl
-    bg-white/10
-    border
-    border-white/20
-    text-white
-    outline-none
-    focus:border-red-500
-    focus:ring-2
-    focus:ring-red-500/20
-  "
->
-  <option value="" className="text-gray-500 bg-white">
-  Select Course
-</option>
+          <option value="" className="text-gray-500 bg-white">
+            Select Course
+          </option>
 
-<option value="Complete HTML CSS and JavaScript" className="text-black bg-white">
-  Complete HTML CSS and JavaScript
-</option>
+          <option value="Complete HTML CSS and JavaScript" className="text-black bg-white">
+            Complete HTML CSS and JavaScript
+          </option>
 
-<option value="Python for Data Science" className="text-black bg-white">
-  Python With Artificial Intelligence
-</option>
+          <option value="Python for Data Science" className="text-black bg-white">
+            Python With Artificial Intelligence
+          </option>
 
-<option value="React.js Development" className="text-black bg-white">
-  React.js With Tailwind CSS Development
-</option>
+          <option value="React.js Development" className="text-black bg-white">
+            React.js With Tailwind CSS Development
+          </option>
 
-<option value="Tailwind CSS Development" className="text-black bg-white">
-  Computer Basic Skills With Microsoft Office
-</option>
+          <option value="Tailwind CSS Development" className="text-black bg-white">
+            Computer Basic Skills With Microsoft Office
+          </option>
 
-{/* <option value="Artificial Intelligence" className="text-black bg-white">
-  Artificial Intelligence
-</option> */}
+          <option value="React Native App Development" className="text-black bg-white">
+            React Native App Development
+          </option>
 
-<option value="React Native App Development" className="text-black bg-white">
-  React Native App Development
-</option>
-</select>
+        </select>
+
+        {/* Attendance Date */}
         <InputField
           label="Attendance Date"
           name="date"
@@ -222,8 +252,51 @@ export default function AttendanceForm() {
           onChange={handleChange}
         />
 
+        {/* Attendance Time */}
+        <div className="w-full">
 
+          <label className="
+            block
+            text-sm
+            font-medium
+            text-gray-300
+            mb-2
+          ">
+            Attendance Time
+          </label>
 
+          <input
+            type="time"
+            name="time"
+            value={formData.time}
+            onChange={handleChange}
+            required
+            className="
+              w-full
+              px-5
+              py-4
+              rounded-2xl
+              bg-white/10
+              border
+              border-white/20
+              text-white
+              outline-none
+              focus:border-red-500
+              focus:ring-2
+              focus:ring-red-500/20
+              [color-scheme:dark]
+            "
+          />
+
+          {formData.date === getCurrentDate() && (
+            <p className="text-xs text-green-400 mt-2">
+              ✓ Current date selected — current time automatically added.
+            </p>
+          )}
+
+        </div>
+
+        {/* Submit Button */}
         <button
           type="submit"
           className="
@@ -246,19 +319,13 @@ export default function AttendanceForm() {
           "
         >
 
-          <span className="
-            relative
-            z-10
-          ">
+          <span className="relative z-10">
             Submit Attendance
           </span>
 
-
         </button>
 
-
       </form>
-
 
     </div>
 
